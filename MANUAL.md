@@ -52,7 +52,7 @@
 해당 연도(예: `<h3>2027</h3>`) 아래 `<ul class="pubs">` 바로 다음 줄에 넣습니다.
 
 ```html
-<li><span class="n">19</span><div><b><a href="https://doi.org/논문주소">논문 제목</a></b><small>저자. 학술지 권, 쪽 (2027)</small></div></li>
+<li><span class="n">20</span><div><b><a href="https://doi.org/논문주소">논문 제목</a></b><small>저자. 학술지 권, 쪽 (2027)</small></div></li>
 ```
 
 링크가 없으면 `<b>논문 제목</b>`으로 씁니다.
@@ -64,7 +64,7 @@
 ```html
 <h3>2028</h3>
 <ul class="pubs">
-  <li><span class="n">20</span><div><b>논문 제목</b><small>저자. 학술지 권, 쪽 (2028)</small></div></li>
+  <li><span class="n">21</span><div><b>논문 제목</b><small>저자. 학술지 권, 쪽 (2028)</small></div></li>
 </ul>
 ```
 
@@ -73,7 +73,7 @@
 `<h3>특허 출원 및 등록</h3>` 아래 `<dl class="rows">` 바로 다음 줄에 넣습니다.
 
 ```html
-<div><dt>2027.01 출원</dt><dd>특허 이름 <span class="soft">(출원번호, 지원사업)</span></dd></div>
+<div><dt>2027.01 출원</dt><dd>특허 이름 <span class="soft">(지원사업)</span></dd></div>
 ```
 
 ## 3. 공지
