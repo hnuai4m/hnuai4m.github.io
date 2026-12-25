@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBDP Composition Embedding | AI4M</title>
+<link rel="icon" href="../assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="report">
+<p><a href="../index.html#newsletter">AI4M Newsletter로 돌아가기</a></p>
+<h1>GBDP Composition Embedding</h1>
+<p class="soft">CrabNet-lite, 292 samples, 70차원 조성 벡터, ESM2 방식의 변이 분석.</p>
+<h2>조성 지도</h2>
+<p>GBDP 조성도 family별로 분리됩니다. Tb-other/Dy-other는 "pure HRE" 방향(PC1+), 다원소 합금(Tb-Cu, Pr-base)은 음수 방향으로 분산됩니다. PC1(41.1%)은 SciBERT(18.3%)의 2.2배로, 조성 공간이 텍스트 공간보다 훨씬 구조적입니다.</p>
+<div class="figs">
+  <figure><figcaption>PCA, family별 색상</figcaption><img src="img/embedding-pca-family.png" width="1824" height="940" alt="PCA, family별 색상"></figure>
+  <figure><figcaption>PCA, δHcj별 색상 (kOe)</figcaption><img src="img/embedding-pca-dhcj.png" width="1824" height="940" alt="PCA, δHcj별 색상 (kOe)"></figure>
+  <figure><figcaption>t-SNE, family별 색상</figcaption><img src="img/embedding-tsne-family.png" width="1824" height="940" alt="t-SNE, family별 색상"></figure>
+  <figure><figcaption>t-SNE, δHcj별 색상 (kOe)</figcaption><img src="img/embedding-tsne-dhcj.png" width="1824" height="940" alt="t-SNE, δHcj별 색상 (kOe)"></figure>
+</div>
+<h2>조성 변이 효과</h2>
+<p>Tb₇₀Cu₃₀을 기준으로 조성을 바꿨을 때의 예측 δHcj입니다. Tb→Dy 치환은 임베딩 거리가 가장 가깝지만 예측값은 크게 떨어집니다. 임베딩이 가깝다고 성능이 같은 것은 아닙니다.</p>
+<div class="figs">
+  <figure class="wide"><figcaption>변이 조성별 예측 δHcj (kOe)</figcaption><img src="img/embedding-mutation.png" width="1824" height="648" alt="변이 조성별 예측 δHcj (kOe)"></figure>
+</div>
+<h2>특성 중요도</h2>
+<p>has_Tb가 37.5%로 압도적 1위입니다. R²=0.167은 낮지만, 공정(온도/시간) 없이 조성만으로 예측한 결과입니다.</p>
+<div class="figs">
+  <figure class="wide"><figcaption>δHcj 예측의 GBR 특성 중요도 (조성만 사용, 234 samples)</figcaption><img src="img/embedding-features.png" width="1824" height="688" alt="δHcj 예측의 GBR 특성 중요도 (조성만 사용, 234 samples)"></figure>
+</div>
+<dl class="rows">
+  <div><dt>Ridge</dt><dd>R² -0.354, MAE 2.92 kOe</dd></div>
+  <div><dt>Random Forest</dt><dd>R² +0.167, MAE 2.50 kOe</dd></div>
+  <div><dt>Gradient Boosting</dt><dd>R² +0.118, MAE 2.59 kOe</dd></div>
+</dl>
+<h2>PCA 설명 분산</h2>
+<p>조성은 "HRE 유무"라는 강한 축이 있고, 텍스트는 방법론 수렴으로 분산이 균등합니다.</p>
+<div class="figs">
+  <figure class="wide"><figcaption>70차원 조성 임베딩의 주성분별 설명 분산 (%)</figcaption><img src="img/embedding-scree.png" width="1824" height="608" alt="70차원 조성 임베딩의 주성분별 설명 분산 (%)"></figure>
+</div>
+<dl class="rows">
+  <div><dt>조성 (this work)</dt><dd>PC1 41.1%, Top-2 50.8%, Top-5 69.2%</dd></div>
+  <div><dt>SciBERT (기존)</dt><dd>PC1 18.3%, Top-2 30.8%, Top-10 66.6%</dd></div>
+</dl>
+
+</body>
+</html>

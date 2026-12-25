@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>소재 연구자가 AI를 먼저 써야 할 곳은 발견보다 정리다</title>
+  <meta name="description" content="LLM을 새 물질 예언자로 보기보다, 논문·표·실험 로그·후보 조성을 검수 가능한 데이터로 바꾸는 연구 보조자로 쓰는 법." />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --graphite: #1E293B;
+      --steel: #334155;
+      --cyan: #06B6D4;
+      --teal: #14B8A6;
+      --blue: #3B82F6;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --violet: #8B5CF6;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #CBD5E1;
+      --paper: #F8FAFC;
+      --card: #FFFFFF;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body {
+      margin: 0;
+      font-family: Inter, "Noto Sans KR", "Noto Sans", "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(6, 182, 212, 0.16), transparent 32rem),
+        radial-gradient(circle at 90% 8%, rgba(20, 184, 166, 0.12), transparent 28rem),
+        linear-gradient(180deg, #08111F 0, #0F172A 430px, #F8FAFC 431px);
+      line-height: 1.72;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: #0369A1;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .page-shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: #E2E8F0;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--teal));
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.75);
+    }
+
+    .tagline {
+      color: #A7F3D0;
+      font-weight: 650;
+    }
+
+    main.newsletter {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(203, 213, 225, 0.86);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    .article-inner { padding: 0 0 36px; }
+
+    .hero {
+      background: var(--navy);
+      color: white;
+    }
+
+    .hero-copy {
+      padding: 42px 48px 30px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(30,41,59,0.96));
+    }
+
+    .kicker {
+      margin: 0 0 14px;
+      color: #67E8F9;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 980px;
+      color: white;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 1.08;
+      font-weight: 830;
+    }
+
+    .preheader {
+      max-width: 820px;
+      margin: 18px 0 0;
+      color: #DDEBFA;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 0;
+      max-width: 980px;
+    }
+
+    .meta-card {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .meta-label {
+      display: block;
+      color: #93C5FD;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      color: #E2E8F0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .cover-figure {
+      margin: 0;
+      background: #020617;
+    }
+
+    .cover-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .cover-figure figcaption {
+      padding: 10px 48px 18px;
+      color: #B6C7D8;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .article-inner > h1 {
+      margin: 0;
+      padding: 42px 48px 10px;
+      color: white;
+      background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(30,41,59,0.96));
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.05;
+      font-weight: 820;
+      max-width: none;
+    }
+
+    .article-inner > p:nth-of-type(1),
+    .article-inner > p:nth-of-type(2),
+    .article-inner > p:nth-of-type(3),
+    .article-inner > p:nth-of-type(4),
+    .article-inner > p:nth-of-type(5) {
+      margin: 0;
+      padding: 0 48px;
+      color: #DDEBFA;
+      background: var(--navy);
+    }
+
+    .article-inner > p:nth-of-type(1) { padding-top: 18px; }
+    .article-inner > p:nth-of-type(5) { padding-bottom: 28px; }
+
+    .article-inner > p:nth-of-type(1),
+    .article-inner > p:nth-of-type(2),
+    .article-inner > p:nth-of-type(3),
+    .article-inner > p:nth-of-type(4),
+    .article-inner > p:nth-of-type(5) {
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 850px;
+      padding: 0;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .article-inner > p:has(img) {
+      margin: 0;
+      padding: 0;
+      background: var(--navy);
+      max-width: none;
+    }
+
+    .article-inner img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .article-inner > p:has(img) + p {
+      margin: 0;
+      padding: 10px 48px 24px;
+      color: #B6C7D8;
+      font-size: 13px;
+      background: var(--navy);
+      max-width: none;
+    }
+
+    h2, h3, p, ul, ol, table, pre, blockquote {
+      max-width: 850px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h2 {
+      margin-top: 44px;
+      margin-bottom: 16px;
+      padding-top: 4px;
+      color: var(--navy);
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 800;
+      border-top: 1px solid var(--line);
+    }
+
+    h2:first-of-type {
+      border-top: 0;
+      margin-top: 34px;
+      padding: 24px 28px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.11), rgba(20, 184, 166, 0.08));
+      border: 1px solid rgba(6, 182, 212, 0.22);
+      border-radius: var(--radius);
+    }
+
+    h3 {
+      margin-top: 30px;
+      margin-bottom: 8px;
+      color: var(--graphite);
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 770;
+    }
+
+    p { margin-top: 0; margin-bottom: 18px; font-size: 16px; }
+    strong { font-weight: 780; }
+    ul, ol { padding-left: 26px; margin-top: 0; margin-bottom: 24px; }
+    li { margin: 7px 0; }
+
+    hr {
+      width: 850px;
+      max-width: calc(100% - 48px);
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+      margin: 28px auto 34px;
+    }
+
+    pre {
+      background: #08111F;
+      color: #DFFBFF;
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.92em;
+      color: #0E7490;
+      background: rgba(6, 182, 212, 0.10);
+      border-radius: 5px;
+      padding: 0.1em 0.35em;
+    }
+
+    pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: min(850px, calc(100% - 48px));
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 22px;
+      margin-bottom: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 14px;
+      background: white;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    th {
+      background: #E0F2FE;
+      color: #0C4A6E;
+      font-weight: 760;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    @media (max-width: 760px) {
+      .page-shell { width: min(100% - 18px, 1120px); padding-top: 18px; }
+      .brand-bar { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .article-inner > h1 { padding: 30px 24px 10px; font-size: 36px; }
+      .hero-copy { padding: 30px 24px 24px; }
+      .hero h1 { font-size: 36px; }
+      .preheader { font-size: 16px; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .cover-figure figcaption { padding-left: 24px; padding-right: 24px; }
+      .article-inner > p:nth-of-type(1),
+      .article-inner > p:nth-of-type(2),
+      .article-inner > p:nth-of-type(3),
+      .article-inner > p:nth-of-type(4),
+      .article-inner > p:nth-of-type(5) {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .article-inner > p:has(img) + p { padding-left: 24px; padding-right: 24px; }
+      h2, h3, p, ul, ol, pre, blockquote { max-width: calc(100% - 48px); }
+      h2 { font-size: 23px; }
+      table { width: calc(100% - 28px); font-size: 13px; display: block; overflow-x: auto; }
+    }
+
+    @page { size: A4; margin: 14mm 13mm 16mm; }
+
+    @media print {
+      html, body { background: #FFFFFF !important; }
+      body { font-size: 11pt; line-height: 1.55; }
+      .page-shell { width: 100%; padding: 0; }
+      .brand-bar { color: var(--steel); margin-bottom: 8mm; }
+      main.newsletter { box-shadow: none; border: 0; border-radius: 0; }
+      .article-inner > h1 {
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size: 34pt;
+        padding: 18mm 12mm 7mm;
+      }
+      .hero-copy,
+      .cover-figure,
+      .cover-figure figcaption {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .hero h1 {
+        font-size: 31pt;
+      }
+      .hero-copy {
+        padding: 16mm 12mm 8mm;
+      }
+      .meta-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .article-inner > p:nth-of-type(1),
+      .article-inner > p:nth-of-type(2),
+      .article-inner > p:nth-of-type(3),
+      .article-inner > p:nth-of-type(4),
+      .article-inner > p:nth-of-type(5),
+      .article-inner > p:has(img),
+      .article-inner > p:has(img) + p {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      h2, h3, p, ul, ol, table, pre, blockquote { max-width: 100%; }
+      h2 { break-after: avoid; page-break-after: avoid; margin-top: 9mm; }
+      h3, table, pre { break-inside: avoid; page-break-inside: avoid; }
+      p, li { orphans: 3; widows: 3; }
+      a { color: #075985; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="brand-bar" aria-label="Newsletter brand">
+      <div class="brand-mark"><span class="brand-dot"></span><span>Materials Intelligence Newsletter</span></div>
+      <div class="tagline">Intelligence for Next-Generation Materials</div>
+    </div>
+    <main class="newsletter">
+      <article class="article-inner">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="kicker">Cover Story</p>
+            <h1>소재 연구자가 AI를 먼저 써야 할 곳은 "발견"보다 "정리"다</h1>
+            <p class="preheader">LLM을 새 물질 예언자로 보기보다, 논문·표·실험 로그·후보 조성을 검수 가능한 데이터로 바꾸는 연구 보조자로 쓰는 법.</p>
+            <div class="meta-grid" aria-label="Newsletter metadata">
+              <div class="meta-card"><span class="meta-label">Issue</span><span class="meta-value">Materials Intelligence Newsletter</span></div>
+              <div class="meta-card"><span class="meta-label">Date</span><span class="meta-value">2026-06-06</span></div>
+              <div class="meta-card"><span class="meta-label">Tagline</span><span class="meta-value">Intelligence for Next-Generation Materials</span></div>
+            </div>
+          </div>
+          
+        </section>
+<h2>오늘의 요약</h2>
+<ul>
+<li>소재 AI의 실전 가치는 &quot;AI가 과학자를 대신해 발견한다&quot;보다, 연구자가 판단할 수 있게 논문·표·그림·실험 로그를 정리하는 데 먼저 있다.</li>
+<li>AI가 만든 표와 후보는 최종 결론이 아니라 검수할 초안이다. 원문 위치, 단위, 측정 조건, 샘플 ID를 함께 남겨야 한다.</li>
+<li>강한 소재 AI 사례는 LLM 단독이 아니라 Materials Project, 구조 encoder, DFT, 물성 예측기, 로봇 실험, 사람 검수와 결합된다.</li>
+</ul>
+<hr>
+<p>AI가 새 물질을 찾아냈다는 소식은 늘 눈길을 끕니다. 그런데 재료과학자의 책상 위로 가져오면 질문은 조금 달라집니다.</p>
+<p>&quot;그래서 내 논문 더미, 실험노트, XRD 결과, 후보 조성표에는 오늘 무엇을 해볼 수 있나?&quot;</p>
+<p>이번 주 소재 AI 소식을 보면 방향이 꽤 선명합니다. LLM은 단독으로 새 물질을 맞히는 예언자라기보다, 논문과 표에서 수치를 꺼내고, 실패 실험을 분류하고, 데이터베이스와 계산 도구를 연결해 다음 후보를 고르는 연구 보조자에 가깝습니다.</p>
+<p>그래서 이번 호의 기준은 단순합니다. <strong>&quot;발견&quot;이라는 단어를 조금 아껴 쓰기.</strong> 계산 후보, 생성 후보, 합성 확인, 물성 측정은 서로 다릅니다. AI가 만든 표와 제안도 최종 결론이 아니라 사람이 검수할 초안입니다.</p>
+<h2>1. 가장 현실적인 출발점: 논문과 표를 검수용 데이터로 바꾸기</h2>
+<p>소재 연구에서 가장 지루하지만 중요한 일 중 하나는 논문 속 숫자를 표로 옮기는 일입니다. 샘플 ID, 조성, 열처리 온도, 측정 조건, 물성값, 단위가 본문과 표와 그림 캡션에 흩어져 있습니다. AI가 지금 가장 잘 도와줄 수 있는 곳이 바로 여기입니다.</p>
+<p><code>ChatExtract</code> 연구는 LLM에게 단순히 &quot;값을 뽑아줘&quot;라고 시키는 대신, 추출한 값이 정말 원문에 있는지 후속 질문으로 다시 확인하게 했습니다. 이 방식으로 벌크 모듈러스 제한 테스트셋에서 GPT-4 기반 실험이 정밀도 90.8%, 재현율 87.7%를 보고했습니다.</p>
+<p>중요한 포인트는 높은 숫자 자체보다, 거짓 양성을 줄이기 위해 &quot;의심하는 질문&quot;을 워크플로에 넣었다는 점입니다. 원문에 없으면 비워두고, 단위가 불명확하면 멈추고, 측정 조건이 다르면 경고하는 식입니다.</p>
+<p>고분자 분야에서도 비슷한 흐름이 보입니다. 2024년 Communications Materials 논문은 약 681,000편의 고분자 관련 논문에서 24개 물성 데이터를 추출하는 파이프라인을 제시했습니다. 다만 Tg와 열분해온도 같은 물성명 혼동, 단위와 범위 검증, 고분자명 정리는 여전히 사람이 확인해야 합니다.</p>
+<p>최신 제출본 중에는 <code>MELD</code>도 눈에 띕니다. OpenReview에 공개된 심사 전 제출본으로, 논문 PDF의 텍스트·표·그림에서 조성-공정-물성 관계를 추출하려는 멀티모달 파이프라인입니다. 구리와 알루미늄 합금 gold set에서 fact-level recall 0.55/0.51, property recall 0.81/0.77을 보고했지만, 저자들도 fabrication risk와 binding bottleneck을 언급합니다.</p>
+<p>그러니 이 흐름은 &quot;바로 ML-ready 데이터&quot;라기보다 <strong>검수할 후보 데이터셋을 빠르게 만드는 방법</strong>으로 보는 편이 안전합니다.</p>
+<h3>바로 써볼 프롬프트</h3>
+<pre><code class="language-text">논문 20편에서 아래 열을 가진 검수용 표를 만들어줘.
+sample ID, composition, processing temperature, measurement method,
+property, value, unit, source page, exact source sentence, 확인 필요 여부.
+원문에 없는 값은 추론하지 말고 &quot;확인 필요&quot;로 남겨.
+측정 조건이 다른 값은 같은 그룹으로 묶지 말고 경고해.
+</code></pre>
+<p>이 프롬프트의 핵심은 &quot;잘 정리해줘&quot;가 아니라 <strong>&quot;모르면 모른다고 남겨줘&quot;</strong>입니다. AI가 만든 표는 엑셀 초안이지 데이터베이스가 아닙니다. 최종 표에는 반드시 원문 위치와 단위가 붙어 있어야 합니다.</p>
+<h2>2. 실패 실험과 실험노트가 더 중요해진다</h2>
+<p>AI가 다음 실험을 제안하려면 성공 데이터만으로는 부족합니다. 실패한 조건, 불순물 상, 낮은 결정성, 낮은 PL intensity, 반응이 일어나지 않은 조합까지 기록되어 있어야 다음 조건을 고를 수 있습니다.</p>
+<p>A-Lab 사례가 이 점을 잘 보여줍니다. Nature 논문은 계산, 문헌에서 추출한 합성 지식, 로봇 실험, XRD 분석, active learning을 결합한 자율 무기분말 합성 플랫폼을 다룹니다. 2026년 Author Correction 이후 현재 초록 기준으로는 17일 동안 57개 target 중 36개 compounds를 realized했다고 표현되어 있습니다.</p>
+<p>중요한 것은 &quot;새 물질을 대량 발견했다&quot;는 식의 표현이 아니라, 실패 합성 결과를 분석해 다음 synthesis design을 개선하는 방식입니다.</p>
+<p>화학 쪽의 <code>Coscientist</code>도 비슷한 방향을 보여줍니다. GPT-4 기반 multi-LLM agent가 문헌, 장비 문서, 코드 실행, cloud lab API를 연결해 반응 최적화 등 여러 task를 수행했습니다. 하지만 이 사례를 일반 실험실에 바로 옮길 때는 조심해야 합니다. 실제 장비 제어에는 안전장치, 권한, 독성·압력·폐기물 검토, 전문가 승인이 필요합니다.</p>
+<p>비개발자 연구자에게 현실적인 시작점은 장비 자동화가 아닙니다. 먼저 실패 로그를 표준 열로 정리하는 일입니다.</p>
+<pre><code class="language-text">내 실험 로그를 batch ID 기준으로 정리해줘.
+성공/실패 라벨, 목표 phase, 실제 관찰, XRD/SEM/PL 요약,
+전구체, 온도, 분위기, dwell time, mixing, aging time을 열로 만들어.
+실패 원인은 단정하지 말고 &quot;검증할 원인 후보&quot;로만 분류해.
+같은 실패가 반복되는 조건 조합을 찾아줘.
+</code></pre>
+<p>여기서도 AI의 역할은 원인을 확정하는 것이 아닙니다. &quot;이 조건에서 secondary phase가 반복된다&quot;, &quot;이 전구체 조합에서 no reaction이 많다&quot;처럼 회의 때 검토할 후보를 정리하는 것입니다.</p>
+<h2>3. 소재 AI의 실전형은 LLM 단독이 아니라 조합이다</h2>
+<p>일반 챗봇에게 &quot;이 물질의 bandgap은?&quot;이라고 물으면 그럴듯한 답이 나올 수 있습니다. 문제는 그럴듯함입니다. 구조, 계산 조건, 측정 온도, 문헌 맥락, 단위가 빠지면 소재 물성 답변은 쉽게 흔들립니다.</p>
+<p>그래서 더 흥미로운 연구들은 LLM을 단독으로 쓰지 않습니다. 데이터베이스, 구조 encoder, DFT workflow, 물성 예측기, 생성 모델, 로봇 실험과 연결합니다.</p>
+<p><code>MatterChat</code>은 구조-aware multimodal LLM의 방향을 보여줍니다. Materials Project 기반 결정 구조 데이터와 pretrained material encoder를 LLM과 연결해 formation energy, bandgap, stability 같은 질의응답을 다룹니다. 다만 연구용 모델이므로 일반 연구자가 바로 쓸 수 있는 공개 인터페이스인지는 별도 확인이 필요합니다.</p>
+<p><code>ChatMOF</code>는 MOF 연구에서 자연어 질문을 검색, 물성 예측, 구조 생성 도구로 연결한 사례입니다. 논문은 검색 96.9%, 예측 95.7%, 생성 87.5% 정확도를 보고했습니다. 하지만 생성된 MOF 구조가 실제로 합성 가능하고 안정하다는 뜻은 아닙니다. 생성은 후보 만들기이고, 계산 검증과 합성 검토는 별도의 단계입니다.</p>
+<p><code>CrystaLLM</code>은 CIF 파일을 언어처럼 학습해 결정 구조 후보를 만드는 접근입니다. <code>CSLLM</code>은 3D 결정 구조의 합성 가능성, 합성 방법, 전구체 예측을 시도합니다. 둘 다 &quot;연구자가 후보를 좁히는 데 도움이 될 수 있다&quot;는 의미로 읽어야지, 합성 계획을 자동 확정하는 도구로 읽으면 위험합니다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>AI가 도울 일</th>
+<th>사람이 확인할 일</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>문헌 읽기</td>
+<td>관련 논문 묶기, 표 초안 만들기</td>
+<td>원문 위치, 단위, 측정 조건</td>
+</tr>
+<tr>
+<td>후보 탐색</td>
+<td>Materials Project/JARVIS/OQMD 값 정리</td>
+<td>DFT 조건, 실험값과의 차이</td>
+</tr>
+<tr>
+<td>합성 계획</td>
+<td>유사 문헌과 전구체 후보 정리</td>
+<td>안전, 장비 한계, phase competition</td>
+</tr>
+<tr>
+<td>분석</td>
+<td>그래프 초안, 체크리스트 생성</td>
+<td>원자료 기반 정량 분석</td>
+</tr>
+<tr>
+<td>결론</td>
+<td>가설 후보 정리</td>
+<td>재현 실험과 통계 판단</td>
+</tr>
+</tbody></table>
+<h2>4. 이번 달 눈여겨볼 연구 뉴스</h2>
+<p><strong>MASTER: 다중 LLM 에이전트가 촉매 탐색 계산 수를 줄인 사례</strong><br>Los Alamos/UConn 연구진은 <code>MASTER</code>라는 계층형 다중 에이전트 LLM 시스템을 제안했습니다. CO 흡착 촉매 탐색 두 사례에서 휴리스틱 또는 무작위 선택 대비 필요한 원자론 시뮬레이션 수를 최대 90% 줄였다고 보고했습니다. 논문 페이지에는 unedited version 안내가 있으므로, 수치는 저자 보고 기준으로 소개하는 것이 안전합니다.</p>
+<p><strong>Argonne의 배터리 LLM 로드맵</strong><br>Argonne/ALCF는 배터리 연구에서 LLM을 문헌 채굴, 성능 데이터 분석, 고장 메커니즘 파악, 다중 에이전트, self-driving laboratory와 연결하는 로드맵을 소개했습니다. 특정 소재를 새로 발견했다기보다, 배터리 연구 workflow 안으로 LLM이 들어올 수 있는 방향을 정리한 공식 발표입니다.</p>
+<p><strong>ALCF의 과학 연구용 AI inference service</strong><br>ALCF는 과학자를 위한 대규모 AI inference service를 공개했습니다. Gemma, LLaMA, GPT-OSS 계열, 과학 foundation model, AuroraGPT 등을 HPC 위에서 제공한다고 설명합니다. 다만 모든 연구자가 즉시 무료로 쓸 수 있다는 뜻은 아니며, 접근 조건은 ALCF/DOE 사용자 자격과 기관별 정책에 따라 달라질 수 있습니다.</p>
+<p><strong>초전도체 guided diffusion</strong><br>npj Computational Materials 논문은 DiffCSP 기반 guided diffusion으로 200,000개 구조를 샘플링하고, 34,027개 unique candidates와 DFT 기준 <code>Tc &gt; 5 K</code> 후보 773개를 선별했다고 보고했습니다. 실험 합성/특성평가도 수행했지만, sparse chemistry와 disorder 때문에 예측과 합성 사이의 간극이 여전히 크다는 점도 함께 보여줍니다. LLM이 아니라 생성형 AI/확산 모델 사례입니다.</p>
+<p><strong>MEIDNet: inverse design 후보 생성</strong><br>MEIDNet은 구조 정보와 물성 정보를 함께 학습하는 multimodal generative inverse design 프레임워크입니다. 저밴드갭 페로브스카이트 후보 생성에서 stable, unique, novel rate 13.6%를 보고했습니다. 이것도 LLM보다는 EGNN, contrastive learning, generative inverse design 계열의 사례입니다.</p>
+<p><strong>Qumus: 로봇 미니랩 기반 2D 소재 제작 프리프린트</strong><br>Qumus는 arXiv 프리프린트로, 저자들은 로봇 미니랩 안의 multi-agent LLM 시스템이 그래핀 생성과 2D field-effect transistor 제작을 수행했다고 보고했습니다. 흥미로운 신호지만 동료심사 전이며, &quot;first&quot; 표현은 저자 주장으로만 다루는 것이 안전합니다.</p>
+<p><strong>polyRETRO: 폴리머 합성 경로를 거꾸로 찾기</strong><br>polyRETRO는 target polymer SMILES에서 polymerization class와 monomer 후보를 예측하는 LLM 기반 retrosynthesis 프레임워크입니다. 계산으로 좋아 보이는 폴리머가 실제 합성 경로를 가져야 연구가 이어진다는 점에서, 데이터 기반 설계와 실험 합성 사이의 간극을 줄이려는 시도입니다.</p>
+<h2>5. 이번 주 바로 해볼 수 있는 워크플로</h2>
+<h3>1. 논문 20편을 검수용 표로 만들기</h3>
+<p>도구 후보는 ChatGPT 파일 업로드, Claude, NotebookLM, Elicit입니다. 핵심은 도구 이름보다 출력 형식입니다. 표에는 최소한 <code>sample ID</code>, <code>composition</code>, <code>processing</code>, <code>property</code>, <code>value</code>, <code>unit</code>, <code>source page</code>, <code>확인 필요</code>가 있어야 합니다.</p>
+<p>체크포인트:</p>
+<ul>
+<li>원문에 없는 값은 빈칸 또는 <code>확인 필요</code>로 남긴다.</li>
+<li>표와 figure caption을 따로 확인한다.</li>
+<li>단위 변환은 원래 단위와 변환 단위를 둘 다 남긴다.</li>
+<li>측정 조건이 다른 값은 같은 그래프에 바로 섞지 않는다.</li>
+</ul>
+<h3>2. 실패 로그를 분류하기</h3>
+<p>실험노트나 ELN을 batch ID 기준으로 내보낸 뒤, 실패 유형 후보를 만들게 합니다. 예를 들면 <code>secondary phase</code>, <code>no reaction</code>, <code>decomposition</code>, <code>poor crystallinity</code>, <code>low PL intensity</code> 같은 태그입니다.</p>
+<p>체크포인트:</p>
+<ul>
+<li>&quot;AI가 원인을 찾았다&quot;가 아니라 &quot;검증할 원인 후보를 정리했다&quot;로 해석한다.</li>
+<li>같은 실패가 반복되는 조건 조합을 찾는다.</li>
+<li>다음 실험 제안에는 안전, 장비 한계, 전구체 보유 여부를 조건으로 넣는다.</li>
+</ul>
+<h3>3. 후보 물질 우선순위표 만들기</h3>
+<p>Materials Project, JARVIS, OQMD, NOMAD 같은 웹 DB를 먼저 확인하고, 후보 화학식 또는 구조를 스프레드시트에 정리합니다. 여기에 문헌 합성 사례, 전구체 접근성, 장비 온도/분위기 한계, 안전 리스크를 함께 넣습니다.</p>
+<p>체크포인트:</p>
+<ul>
+<li>DFT 안정성은 합성 가능성과 같지 않다.</li>
+<li>predicted stable은 useful property와도 다르다.</li>
+<li>전구체 독성, 수분 민감성, 폐기물 처리는 사람이 확인한다.</li>
+</ul>
+<h3>4. 그래프와 이미지 분석은 초안으로만 받기</h3>
+<p>ChatGPT나 Claude에게 그래프 이미지나 peak list를 보여주면 체크리스트를 얻을 수 있습니다. ilastik은 현미경 segmentation을 GUI로 시작하기 좋은 도구입니다. 하지만 XRD phase identification, Raman/FTIR peak assignment, PL 정량 해석은 원자료와 전용 소프트웨어로 다시 확인해야 합니다.</p>
+<p>체크포인트:</p>
+<ul>
+<li>AI에게 축과 단위를 다시 말하게 한다.</li>
+<li>작은 피크나 noise 판정은 믿지 말고 원자료로 본다.</li>
+<li>정량 결과는 OriginPro, GraphPad Prism, JMP, 전용 분석 도구에서 재현한다.</li>
+</ul>
+<h2>AI에게 반드시 붙일 문장</h2>
+<pre><code class="language-text">원문에 없는 값은 추론하지 말고 &quot;확인 필요&quot;로 남겨.
+모든 숫자에는 단위와 원문 위치를 붙여.
+측정 조건이 다른 데이터는 같은 그룹으로 묶기 전에 경고해.
+생성된 후보를 합성 가능하거나 안전하다고 단정하지 마.
+실패 원인은 단정하지 말고 검증할 후보로만 정리해.
+</code></pre>
+<h2>마무리</h2>
+<p>소재 연구에서 AI의 좋은 첫 역할은 연구자의 판단을 대신하는 것이 아닙니다. 판단할 수 있게 정리해주는 것입니다.</p>
+<p>논문 20편의 표를 만들고, 실패 로그를 분류하고, 후보 물질을 안정성·전구체·장비 제약과 함께 한 화면에 놓는 일. 이 정도만 해도 연구자의 주간 미팅과 다음 실험 계획은 꽤 달라질 수 있습니다.</p>
+<p>AI가 만든 답을 그대로 믿지 않는 태도는 방해물이 아니라 능력입니다. 소재 AI를 잘 쓰는 연구자는 더 많은 자동화를 믿는 사람이 아니라, 어디까지가 후보이고 어디부터가 검증인지 선을 잘 긋는 사람일 가능성이 큽니다.</p>
+<h2>주요 출처</h2>
+<ul>
+<li><a href="https://www.nature.com/articles/s41467-024-45914-8">ChatExtract, Nature Communications</a></li>
+<li><a href="https://www.nature.com/articles/s43246-024-00708-9">Data extraction from polymer literature, Communications Materials</a></li>
+<li><a href="https://openreview.net/forum?id=NzMFXKOd6H">MELD, OpenReview</a></li>
+<li><a href="https://www.nature.com/articles/s41586-023-06734-w">A-Lab, Nature</a></li>
+<li><a href="https://www.nature.com/articles/s41586-023-06792-0">Coscientist, Nature</a></li>
+<li><a href="https://www.nature.com/articles/s42256-026-01214-y">MatterChat, Nature Machine Intelligence</a></li>
+<li><a href="https://www.nature.com/articles/s41467-024-48998-4">ChatMOF, Nature Communications</a></li>
+<li><a href="https://www.nature.com/articles/s41524-026-02139-1">MASTER, npj Computational Materials</a></li>
+<li><a href="https://www.alcf.anl.gov/news/turbo-charging-battery-research-ai-ambitious-vision">Argonne battery LLM roadmap, ALCF</a></li>
+<li><a href="https://www.alcf.anl.gov/news/alcf-launches-first-large-scale-ai-inference-service-open-science">ALCF AI inference service</a></li>
+<li><a href="https://www.nature.com/articles/s41524-026-02117-7">Guided diffusion superconductors, npj Computational Materials</a></li>
+<li><a href="https://www.nature.com/articles/s41524-026-02153-3">MEIDNet, npj Computational Materials</a></li>
+<li><a href="https://arxiv.org/abs/2605.18407">Qumus, arXiv</a></li>
+<li><a href="https://www.nature.com/articles/s44387-026-00113-2">polyRETRO, npj Artificial Intelligence</a></li>
+</ul>
+<h2>발행 전 확인</h2>
+<ul>
+<li>Elicit, Consensus, SciSpace, Julius AI, Connected Papers, OriginPro, GraphPad Prism, JMP 등 상용 도구의 가격과 사용량은 발행 직전 공식 페이지에서 재확인.</li>
+<li>Claude Research, Gemini Deep Research, NotebookLM premium features, OpenAI Prism, ChatGPT 파일 업로드 한도는 지역·플랜·조직 정책에 따라 달라질 수 있음.</li>
+<li>Qumus, Automat, Lang2MLIP, MELD는 프리프린트 또는 심사 전 제출본으로 표시.</li>
+<li>A-Lab은 2026년 Author Correction 이후의 corrected abstract 기준으로만 표현.</li>
+</ul>
+
+      </article>
+    </main>
+  </div>
+</body>
+</html>
